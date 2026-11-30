@@ -53,6 +53,7 @@ dependencies = [
     "scipy",
     "matplotlib",
     "ipympl",
+    "pytest",
     "jupyterlab",
     "pillow",
     "opencv-python",
