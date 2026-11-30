@@ -1,0 +1,11 @@
+# Wird von 2_install.sbatch erzeugt
+.venv/
+.uv-cache/
+tools/
+
+# Ausgaben
+slurm-*.out
+slurm-*.err
+test_ausgabe/
+__pycache__/
+*.sqsh

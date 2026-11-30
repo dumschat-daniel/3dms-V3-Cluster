@@ -1,0 +1,101 @@
+[project]
+name = "3dms-v3-cluster"
+version = "0.1.0"
+description = "Cluster-Installation aller Werkzeuge für Versuch V3 (VGGT, MASt3R, TRELLIS, TripoSR)"
+requires-python = "==3.11.*"
+dependencies = [
+    # Deep Learning (CUDA 12.6, passend zum Container)
+    "torch==2.7.1",
+    "torchvision==0.22.1",
+
+    # Viele Fotos: VGGT
+    "vggt",
+    "safetensors",
+
+    # Viele Fotos: MASt3R (Code selbst liegt in tools/mast3r, inkl. dust3r/croco)
+    "roma",
+    "scikit-learn",
+    "tqdm",
+    "pyglet<2",
+
+    # Ein Foto: TRELLIS (Code selbst liegt in tools/TRELLIS)
+    "xformers==0.0.31.post1",        # Attention-Backend, passend zu torch 2.7.1
+    "spconv-cu126==2.3.8",           # Sparse Convolutions
+    "kaolin==0.18.0",                # wird von FlexiCubes importiert
+    "nvdiffrast",                    # Rasterisierung (CUDA, wird kompiliert)
+    "diff-gaussian-rasterization",   # Gaussian-Rendering (CUDA, wird kompiliert)
+    "utils3d",
+    "easydict",
+    "pyvista",
+    "pymeshfix",
+    "igraph",
+    "xatlas",
+    "imageio-ffmpeg",
+
+    # Ein Foto: TripoSR (Code selbst liegt in tools/TripoSR)
+    "transformers>=4.40,<4.50",
+    "huggingface-hub>=0.23,<1.0",
+    "omegaconf==2.3.0",
+    "einops",
+    "torchmcubes",                   # Marching Cubes (CUDA, wird kompiliert)
+
+    # Gemeinsam für beide Einzelbild-Verfahren
+    "rembg",
+    "onnxruntime",
+    "trimesh",
+    "imageio",
+
+    # Punktwolke -> Mesh (Poisson)
+    "open3d>=0.19",
+
+    # Auswertung im Notebook
+    "numpy<2",
+    "scipy",
+    "matplotlib",
+    "ipympl",
+    "jupyterlab",
+    "pillow",
+    "opencv-python",
+]
+
+[tool.uv]
+package = false
+
+# Diese Pakete kompilieren CUDA-Code gegen torch: beim Bauen dieselbe torch-Version wie zur Laufzeit
+[tool.uv.extra-build-dependencies]
+torchmcubes = [{ requirement = "torch", match-runtime = true }]
+nvdiffrast = [{ requirement = "torch", match-runtime = true }]
+diff-gaussian-rasterization = [{ requirement = "torch", match-runtime = true }, "setuptools"]
+
+# Pakete ohne statische Metadaten: für uv hier angeben
+[[tool.uv.dependency-metadata]]
+name = "torchmcubes"
+version = "0.1.0"
+requires-dist = ["torch==2.7.*"]
+
+[[tool.uv.dependency-metadata]]
+name = "diff-gaussian-rasterization"
+version = "0.0.0"
+requires-dist = ["torch==2.7.*"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+torchvision = { index = "pytorch-cu126" }
+xformers = { index = "pytorch-cu126" }
+kaolin = { index = "kaolin" }
+vggt = { git = "https://github.com/facebookresearch/vggt", rev = "a288dd0f14786c93483e45524328726ab7b1b4ce" }
+torchmcubes = { git = "https://github.com/tatsy/torchmcubes", rev = "a9ac95aa329957ba646e7bb057f825f5dfa77f38" }
+nvdiffrast = { git = "https://github.com/NVlabs/nvdiffrast", rev = "253ac4fcea7de5f396371124af597e6cc957bfae" }
+diff-gaussian-rasterization = { git = "https://github.com/autonomousvision/mip-splatting", rev = "dda02ab5ecf45d6edb8c540d9bb65c7e451345a9", subdirectory = "submodules/diff-gaussian-rasterization" }
+utils3d = { git = "https://github.com/EasternJournalist/utils3d", rev = "9a4eb15e4021b67b12c460c7057d642626897ec8" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[[tool.uv.index]]
+name = "kaolin"
+url = "https://nvidia-kaolin.s3.us-east-2.amazonaws.com/torch-2.7.1_cu126.html"
+format = "flat"
+explicit = true
