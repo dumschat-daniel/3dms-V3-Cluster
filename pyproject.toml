@@ -54,6 +54,7 @@ dependencies = [
     "matplotlib",
     "ipympl",
     "pytest",
+    "pandas",
     "jupyterlab",
     "pillow",
     "opencv-python",
