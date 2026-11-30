@@ -1,6 +1,12 @@
 # Aktiviert das Env und macht alle Werkzeuge importierbar.
 # Aufruf:  source <pfad-zu>/3dms-V3-Cluster/activate.sh
-_INSTALL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -n "${ZSH_VERSION:-}" ]; then
+    _DATEI="${(%):-%x}"              # zsh
+else
+    _DATEI="${BASH_SOURCE[0]}"       # bash
+fi
+_INSTALL_DIR="$(cd "$(dirname "$_DATEI")" && pwd)"
+unset _DATEI
 
 source "$_INSTALL_DIR/.venv/bin/activate"
 
