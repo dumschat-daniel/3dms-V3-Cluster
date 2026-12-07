@@ -4,7 +4,7 @@ Installation aller Werkzeuge für **Versuch V3 (KI-Rekonstruktion aus Handyfotos
 SLURM-Cluster: **ein Container + ein Python-Env** für
 
 | Zweck | Werkzeug | Version |
-|---|---|---|
+| --- | --- | --- |
 | Viele Fotos → Posen + Punktwolke | [VGGT](https://github.com/facebookresearch/vggt) (`facebook/VGGT-1B`) | git `a288dd0` |
 | Viele Fotos → Posen + Punktwolke | [MASt3R](https://github.com/naver/mast3r) (`naver/MASt3R_ViTLarge_BaseDecoder_512_catmlpdpt_metric`) | git `f5209af` |
 | Ein Foto → Mesh | [TRELLIS](https://github.com/microsoft/TRELLIS) (`microsoft/TRELLIS-image-large`) | git `193e050` |
@@ -25,7 +25,7 @@ sbatch --dependency=afterok:$(sbatch --parsable 1_build_container.sbatch) 2_inst
 Das startet zwei Jobs nacheinander:
 
 | Schritt | Ergebnis | Dauer |
-|---|---|---|
+| --- | --- | --- |
 | `1_build_container.sbatch` | Image `~/containers/3dms-v3-cuda12.6.sqsh`: Ubuntu 22.04, CUDA 12.6 mit `nvcc`, Compiler, Systembibliotheken, uv | ~2 min |
 | `2_install.sbatch` | `.venv/` (alle Python-Pakete exakt nach `uv.lock`) und `tools/` (Code von MASt3R, TRELLIS, TripoSR) in diesem Ordner; kompiliert die CUDA-Erweiterungen; Schnelltest | ~10 min |
 
@@ -68,7 +68,7 @@ import open3d                                            # nur in Jobs, siehe un
 Lauffähige Minimalbeispiele für alle vier Werkzeuge: `test_tools.py`.
 
 | Werkzeug | Testlauf (RTX 4090) | GPU-Speicher |
-|---|---|---|
+| --- | --- | --- |
 | VGGT | Fotos → Posen + Tiefenkarten | 8 GB (4 Fotos), ~11 GB (50 Fotos) |
 | MASt3R | Fotos → Sparse Global Alignment | 3 GB |
 | TRELLIS | 1 Foto → Mesh + texturiertes GLB | 12 GB |
@@ -95,18 +95,3 @@ pyproject.toml, uv.lock    Python-Abhängigkeiten
 ```
 
 Nicht im Git: `.venv/`, `tools/`, `slurm-*.out/err`, `test_ausgabe/`.
-
-## Stolpersteine
-
-- **Andere GPU als RTX 4090?** In `install.sh` `TORCH_CUDA_ARCH_LIST` anpassen
-  (z. B. `8.6` für RTX 30xx/A6000, `8.0` für A100) und `sbatch 2_install.sbatch` erneut starten.
-- **Ordner verschoben?** `.venv` enthält absolute Pfade: nach dem Verschieben
-  `rm -rf .venv` und `sbatch 2_install.sbatch`.
-- **Open3D stürzt auf dem Login-Node ab** (`Illegal instruction`): Dessen CPU unterstützt nicht
-  alle Befehle des Open3D-Pakets. Open3D nur in Jobs benutzen; das Notebook braucht es nicht.
-- **Rote `onnxruntime`-Meldungen** (`pthread_setaffinity_np failed`) beim Freistellen mit rembg
-  sind harmlos.
-- **Speicherplatz:** `.venv` ~9 GB, Image ~7 GB, Modellgewichte ~11 GB (in `~/.cache/huggingface`
-  und `~/.cache/torch`). `install.sh` löscht seinen uv-Cache am Ende selbst (auf dem NAS wäre er
-  eine zweite Kopie des Envs). Bei Platzmangel `HF_HOME` auf ein anderes Laufwerk legen.
-- **Lizenzen:** VGGT-1B und MASt3R sind nur für nicht-kommerzielle Nutzung freigegeben.
